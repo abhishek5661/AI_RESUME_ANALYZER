@@ -3,6 +3,7 @@ const { z } = require("zod");
 
 const env = require("../config/env");
 const { generateJson } = require("./openaiService");
+const { isTransientGeminiError } = require("./geminiErrors");
 
 const ai = env.geminiApiKey
   ? new GoogleGenAI({ apiKey: env.geminiApiKey })
@@ -253,7 +254,7 @@ async function parseResume(rawText) {
         lastErr = err;
       }
     }
-    if (![429, 503].includes(Number(lastErr?.status))) break;
+    if (!isTransientGeminiError(lastErr)) break;
   }
   if (lastErr) console.error("Gemini structured parse failed:", lastErr.message);
 

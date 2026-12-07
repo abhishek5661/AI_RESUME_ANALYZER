@@ -5,6 +5,7 @@ const env = require("../config/env");
 const ApiError = require("../utils/ApiError");
 const { generateJson } = require("./openaiService");
 const { analyzeWithOllama } = require("./ollamaService");
+const { isTransientGeminiError } = require("./geminiErrors");
 
 const ai = env.geminiApiKey
   ? new GoogleGenAI({ apiKey: env.geminiApiKey })
@@ -278,8 +279,7 @@ async function analyzeResume({ rawText, targetRole }) {
         if (attempt === attempts) break;
       }
     }
-    // A second model can help with model-specific capacity or quota errors.
-    if (![429, 503].includes(Number(lastErr?.status))) break;
+    if (!isTransientGeminiError(lastErr)) break;
   }
 
   if (lastErr) console.error("Gemini analysis failed:", lastErr.message);
