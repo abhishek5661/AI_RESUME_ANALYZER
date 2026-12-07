@@ -188,9 +188,9 @@ function buildPrompt({ rawText, targetRole }) {
   ].join("\n");
 }
 
-async function callGemini(prompt) {
+async function callGemini(prompt, model) {
   const result = await ai.models.generateContent({
-    model: env.geminiModel,
+    model,
     contents: [
       {
         role: "user",
@@ -252,25 +252,31 @@ async function analyzeResume({ rawText, targetRole }) {
 
   let lastErr;
 
-  for (let attempt = 1; ai && attempt <= 2; attempt++) {
-    try {
-      const { text, usage } = await callGemini(prompt);
+  const models = [...new Set([env.geminiModel, env.geminiFallbackModel].filter(Boolean))];
+  for (const model of ai ? models : []) {
+    const attempts = model === env.geminiModel ? 2 : 1;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      try {
+        const { text, usage } = await callGemini(prompt, model);
 
-      const parsed = JSON.parse(text);
+        const parsed = JSON.parse(text);
 
-      const validated = analysisValidator.parse(parsed);
+        const validated = analysisValidator.parse(parsed);
 
-      return {
-        analysis: validated,
-        model: env.geminiModel,
-        promptTokens: usage.promptTokenCount,
-        responseTokens: usage.candidatesTokenCount,
-      };
-    } catch (err) {
-      lastErr = err;
+        return {
+          analysis: validated,
+          model,
+          promptTokens: usage.promptTokenCount,
+          responseTokens: usage.candidatesTokenCount,
+        };
+      } catch (err) {
+        lastErr = err;
 
-      if (attempt === 2) break;
+        if (attempt === attempts) break;
+      }
     }
+    // A second model can help with model-specific capacity or quota errors.
+    if (![429, 503].includes(Number(lastErr?.status))) break;
   }
 
   if (lastErr) console.error("Gemini analysis failed:", lastErr.message);

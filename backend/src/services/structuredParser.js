@@ -217,39 +217,44 @@ async function parseResume(rawText) {
 
   const prompt = buildPrompt(rawText);
 
-  for (let attempt = 1; ai && attempt <= 2; attempt++) {
-    try {
-      const result = await ai.models.generateContent({
-        model: env.geminiModel,
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: prompt }],
+  const models = [...new Set([env.geminiModel, env.geminiFallbackModel].filter(Boolean))];
+  let lastErr;
+  for (const model of ai ? models : []) {
+    const attempts = model === env.geminiModel ? 2 : 1;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      try {
+        const result = await ai.models.generateContent({
+          model,
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: prompt }],
+            },
+          ],
+          config: {
+            responseMimeType: "application/json",
+            responseSchema,
+            temperature: 0.1,
           },
-        ],
-        config: {
-          responseMimeType: "application/json",
-          responseSchema,
-          temperature: 0.1,
-        },
-      });
+        });
 
-      const text =
-        typeof result.text === "function"
-          ? result.text()
-          : result.text;
+        const text =
+          typeof result.text === "function"
+            ? result.text()
+            : result.text;
 
-      if (!text) throw new Error("Empty response");
+        if (!text) throw new Error("Empty response");
 
-      const parsed = JSON.parse(text);
+        const parsed = JSON.parse(text);
 
-      return validator.parse(parsed);
-    } catch (err) {
-      if (attempt === 2) {
-        console.error("Gemini structured parse failed:", err.message);
+        return validator.parse(parsed);
+      } catch (err) {
+        lastErr = err;
       }
     }
+    if (![429, 503].includes(Number(lastErr?.status))) break;
   }
+  if (lastErr) console.error("Gemini structured parse failed:", lastErr.message);
 
   if (env.openaiApiKey) {
     try {
