@@ -34,8 +34,8 @@ module.exports = {
     .filter(Boolean),
 
   geminiApiKey: process.env.GEMINI_API_KEY || "",
-  geminiModel: process.env.GEMINI_MODEL || "gemini-2.5-flash",
-  geminiFallbackModel: process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash-lite",
+  geminiModel: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+  geminiFallbackModel: process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite",
   openaiApiKey: process.env.OPENAI_API_KEY || "",
   openaiModel: process.env.OPENAI_MODEL || "gpt-4o-mini",
   ollamaModel: process.env.OLLAMA_MODEL || "qwen2.5:3b",
