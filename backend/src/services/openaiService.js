@@ -16,7 +16,7 @@ async function generateJson({ prompt, schema, name }) {
       store: false,
       text: { format: { type: "json_schema", name, strict: true, schema: toStrictJsonSchema(schema) } },
     }),
-    signal: AbortSignal.timeout(60000),
+    signal: AbortSignal.timeout(30000),
   });
 
   if (!response.ok) throw new Error(`OpenAI request failed (HTTP ${response.status})`);

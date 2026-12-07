@@ -87,7 +87,7 @@ Install and start Ollama, then download the default model:
 ollama pull qwen2.5:3b
 ```
 
-The backend connects to the local Ollama API at `http://127.0.0.1:11434`. Set `OLLAMA_MODEL` in `backend/.env` to use a different model that you have downloaded, then restart the backend. Local analysis can take several minutes on a CPU.
+In development, the backend connects to the local Ollama API at `http://127.0.0.1:11434`. Set `OLLAMA_MODEL` in `backend/.env` to use a different model that you have downloaded, then restart the backend. Local analysis can take several minutes on a CPU. Production deployments use the configured cloud providers because localhost refers to the server, not your computer.
 
 ## How AI processing works
 

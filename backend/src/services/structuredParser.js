@@ -232,6 +232,7 @@ async function parseResume(rawText) {
             },
           ],
           config: {
+            httpOptions: { timeout: 20000, retryOptions: { attempts: 1 } },
             responseMimeType: "application/json",
             responseSchema,
             temperature: 0.1,

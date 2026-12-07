@@ -198,6 +198,7 @@ async function callGemini(prompt, model) {
       },
     ],
     config: {
+      httpOptions: { timeout: 20000, retryOptions: { attempts: 1 } },
       responseMimeType: "application/json",
       responseSchema,
       temperature: 0.4,
@@ -237,17 +238,19 @@ async function analyzeResume({ rawText, targetRole }) {
   }
 
   let ollamaFailed = false;
-  try {
-    const { parsed, promptTokens, responseTokens } = await analyzeWithOllama({ prompt, schema: responseSchema });
-    return {
-      analysis: analysisValidator.parse(parsed),
-      model: `ollama/${env.ollamaModel}`,
-      promptTokens,
-      responseTokens,
-    };
-  } catch (err) {
-    ollamaFailed = true;
-    console.error("Ollama analysis failed:", err.message);
+  if (!env.isProd) {
+    try {
+      const { parsed, promptTokens, responseTokens } = await analyzeWithOllama({ prompt, schema: responseSchema });
+      return {
+        analysis: analysisValidator.parse(parsed),
+        model: `ollama/${env.ollamaModel}`,
+        promptTokens,
+        responseTokens,
+      };
+    } catch (err) {
+      ollamaFailed = true;
+      console.error("Ollama analysis failed:", err.message);
+    }
   }
 
   let lastErr;
