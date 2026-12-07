@@ -121,7 +121,7 @@ export default function Register() {
         <p className="text-[11px] text-[var(--ink-muted)]/80 text-center mt-6 leading-relaxed">
           By creating an account you agree to our terms.
           <br />
-          We never share your resume data with third parties.
+          Resume text may be processed by external AI providers.
         </p>
       </motion.div>
     </AuthShell>
